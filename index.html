@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dr. Samar Saad — Dental Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@300;400;700&family=Cairo:wght@300;400;700&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; }
+  body { min-height: 100vh; font-family: 'Lato', sans-serif; }
+
+  /* ── CSS Variables (Light) ── */
+  :root {
+    --bg: #f0f9ff;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --text-sub: #64748b;
+    --text-muted: #94a3b8;
+    --input-bg: #ffffff;
+    --input-border: #e2e8f0;
+    --input-color: #0f172a;
+    --table-stripe: #f8fafc;
+    --head-bg: #f0f9ff;
+    --card-border1: #bae6fd;
+    --card-border2: #ddd6fe;
+    --stat-border1: #e0f2fe;
+    --stat-border2: #ede9fe;
+    --stat-border3: #dcfce7;
+    --accent: #0ea5e9;
+    --accent-dark: #0284c7;
+    --ff-display: 'Playfair Display', serif;
+    --ff-body: 'Lato', sans-serif;
+  }
+  body.dark {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --border: #334155;
+    --text: #f1f5f9;
+    --text-sub: #94a3b8;
+    --text-muted: #64748b;
+    --input-bg: #0f172a;
+    --input-border: #475569;
+    --input-color: #f1f5f9;
+    --table-stripe: #162032;
+    --head-bg: #1a2744;
+    --card-border1: #1d4ed8;
+    --card-border2: #4c1d95;
+    --stat-border1: #1e3a5f;
+    --stat-border2: #3b1d6e;
+    --stat-border3: #14532d;
+  }
+  body.rtl { direction: rtl; font-family: 'Cairo', sans-serif; --ff-display: 'Cairo', sans-serif; --ff-body: 'Cairo', sans-serif; }
+  body.rtl .ltr-force { direction: ltr; text-align: left; }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 99px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  /* ── Toast ── */
+  #toast {
+    position: fixed; top: 1.25rem; right: 1.25rem; z-index: 300;
+    background: var(--accent); color: #fff;
+    padding: 0.75rem 1.25rem; border-radius: 0.75rem;
+    font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    font-size: 0.9rem; display: none;
+    animation: fadeInDown 0.25s ease;
+  }
+  body.rtl #toast { right: auto; left: 1.25rem; }
+  @keyframes fadeInDown { from { opacity:0; transform:translateY(-10px); } to { opacity:1; transform:translateY(0); } }
+
+  /* ── Login Page ── */
+  #login-page {
+    min-height: 100vh;
+    background: linear-gradient(160deg,#0c4a6e,#0369a1,#0ea5e9);
+    display: flex; align-items: center; justify-content: center;
+    padding: 1rem;
+  }
+  body.dark #login-page { background: linear-gradient(160deg,#040d1a,#0a1f3d,#0d3a6b); }
+
+  .login-card {
+    background: rgba(255,255,255,0.97);
+    border-radius: 1.5rem; padding: 2.5rem 2rem;
+    width: 100%; max-width: 400px;
+    box-shadow: 0 32px 80px rgba(8,47,73,0.4);
+    text-align: center;
+  }
+  body.dark .login-card { background: rgba(15,23,42,0.97); }
+
+  .login-toggles { display:flex; justify-content:flex-end; gap:0.5rem; margin-bottom:1.25rem; }
+  body.rtl .login-toggles { flex-direction: row-reverse; }
+
+  .tooth-icon-wrap {
+    margin-bottom: 1.25rem; display: flex; justify-content: center;
+  }
+  .tooth-icon-bg {
+    background: linear-gradient(135deg,#e0f2fe,#bae6fd);
+    border-radius: 50%; padding: 1rem;
+    box-shadow: 0 4px 16px rgba(14,165,233,0.3);
+  }
+
+  .clinic-name {
+    font-family: var(--ff-display); font-size: 1.6rem;
+    color: #0c4a6e; margin-bottom: 0.25rem;
+  }
+  body.dark .clinic-name { color: #7dd3fc; }
+  .clinic-sub { color: #94a3b8; font-size: 0.88rem; font-weight: 300; margin-bottom: 2rem; }
+
+  .error-box {
+    background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c;
+    border-radius: 0.6rem; padding: 0.6rem; margin-bottom: 1rem;
+    font-size: 0.88rem; text-align: left;
+  }
+  body.rtl .error-box { text-align: right; }
+
+  /* ── Shared Form Styles ── */
+  .field { margin-bottom: 1rem; text-align: left; }
+  body.rtl .field { text-align: right; }
+  .field label {
+    display: block; font-size: 0.75rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    color: #64748b; margin-bottom: 0.35rem;
+    font-family: var(--ff-body);
+  }
+  body.rtl .field label { text-transform: none; letter-spacing: 0; }
+
+  input, select, textarea {
+    width: 100%; padding: 0.6rem 0.75rem;
+    border: 1.5px solid var(--input-border); border-radius: 0.6rem;
+    font-size: 0.95rem; font-family: var(--ff-body); outline: none;
+    color: var(--input-color); background: var(--input-bg);
+    direction: inherit;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 3px rgba(14,165,233,0.15);
+  }
+  textarea { resize: vertical; min-height: 80px; }
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button { opacity: 1; }
+  .ltr-input { direction: ltr !important; text-align: left !important; }
+
+  .phone-hint { font-size: 0.72rem; color: #94a3b8; margin-top: 0.2rem; }
+  .phone-error { color: #ef4444; font-size: 0.78rem; margin-top: 0.25rem; }
+  input.phone-invalid { border-color: #ef4444 !important; }
+
+  .btn {
+    border: none; border-radius: 0.85rem; padding: 0.85rem; font-size: 1rem;
+    font-weight: 700; cursor: pointer; font-family: var(--ff-body);
+    transition: opacity 0.15s, transform 0.15s;
+  }
+  .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-primary {
+    background: linear-gradient(135deg,#0ea5e9,#0284c7);
+    color: #fff; width: 100%; margin-top: 0.5rem;
+    box-shadow: 0 4px 16px rgba(14,165,233,0.35);
+  }
+  .btn-sm {
+    border-radius: 0.75rem; padding: 0.65rem 1.4rem;
+    font-size: 0.95rem; font-weight: 600;
+    cursor: pointer; font-family: var(--ff-body); border: none;
+  }
+  .btn-sm-ghost {
+    background: var(--surface); color: var(--text);
+    border: 1.5px solid var(--border) !important;
+  }
+  .btn-sm-accent {
+    background: linear-gradient(135deg,#0ea5e9,#0284c7);
+    color: #fff;
+  }
+  .modal-btns { display:flex; gap:0.75rem; justify-content:flex-end; }
+  body.rtl .modal-btns { justify-content:flex-start; }
+
+  /* ── Toggle btns in header ── */
+  .toggle-btn {
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.28);
+    color: #fff; border-radius: 0.6rem; padding: 0.35rem 0.85rem;
+    cursor: pointer; font-size: 0.8rem; font-family: var(--ff-body);
+    white-space: nowrap; font-weight: 600;
+  }
+  .toggle-btn.accent {
+    background: linear-gradient(135deg,#0ea5e9,#0284c7); border: none;
+  }
+  .toggle-btn-plain {
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); border-radius: 0.5rem; padding: 0.3rem 0.75rem;
+    cursor: pointer; font-size: 0.78rem; font-family: var(--ff-body); font-weight: 600;
+  }
+
+  /* ── App shell ── */
+  #app { display: none; min-height: 100vh; background: var(--bg); }
+
+  header {
+    background: linear-gradient(90deg,#0c4a6e,#0369a1);
+    padding: 0 1.25rem; height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 4px 16px rgba(8,47,73,0.3);
+  }
+  .header-left { display:flex; align-items:center; gap:0.75rem; }
+  .header-right { display:flex; align-items:center; gap:0.5rem; }
+  body.rtl header { flex-direction: row-reverse; }
+  body.rtl .header-left { flex-direction: row-reverse; }
+  body.rtl .header-right { flex-direction: row-reverse; }
+
+  .header-clinic-name { color:#fff; font-family:var(--ff-display); font-size:1.05rem; font-weight:700; }
+  .header-clinic-sub { color:#7dd3fc; font-size:0.66rem; letter-spacing:0.05em; }
+  .header-user-name { color:#fff; font-weight:700; font-size:0.88rem; text-align:right; }
+  body.rtl .header-user-name { text-align:left; }
+  .header-user-role { color:#7dd3fc; font-size:0.72rem; text-align:right; }
+  body.rtl .header-user-role { text-align:left; }
+  .btn-signout {
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25);
+    color: #fff; border-radius: 0.6rem; padding: 0.4rem 0.8rem;
+    cursor: pointer; font-size: 0.8rem; font-family: var(--ff-body);
+  }
+
+  /* ── Nav tabs ── */
+  nav {
+    background: var(--surface); border-bottom: 2px solid var(--border);
+    padding: 0 1.5rem; display: flex; gap: 0.25rem;
+  }
+  body.rtl nav { flex-direction: row-reverse; }
+  .nav-tab {
+    background: none; border: none; padding: 1rem 1.25rem;
+    font-family: var(--ff-body); font-size: 0.9rem; font-weight: 700;
+    cursor: pointer; color: var(--text-sub);
+    border-bottom: 3px solid transparent; transition: all 0.2s;
+  }
+  .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ── Main content ── */
+  main { padding: 2rem 1.5rem; max-width: 1100px; margin: 0 auto; }
+
+  h2.page-title {
+    font-family: var(--ff-display); color: #0c4a6e;
+    margin-bottom: 0.5rem; font-size: 1.6rem;
+  }
+  body.dark h2.page-title { color: #7dd3fc; }
+  .page-sub { color: var(--text-sub); margin-bottom: 2rem; }
+
+  /* ── Action cards ── */
+  .action-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.5rem; }
+  .action-card {
+    background: var(--surface); border-radius: 1.25rem; padding: 2rem;
+    box-shadow: 0 4px 24px rgba(14,165,233,0.08);
+    cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+    border: 1.5px solid var(--card-border1);
+  }
+  .action-card.purple { border-color: var(--card-border2); box-shadow: 0 4px 24px rgba(139,92,246,0.08); }
+  .action-card:hover { transform: translateY(-4px); }
+  .action-card.blue:hover { box-shadow: 0 12px 32px rgba(14,165,233,0.22); }
+  .action-card.purple:hover { box-shadow: 0 12px 32px rgba(139,92,246,0.22); }
+  .action-card-icon { font-size: 3rem; margin-bottom: 1rem; }
+  .action-card h3 {
+    font-family: var(--ff-display); color: #0c4a6e; font-size: 1.3rem;
+    margin-bottom: 0.5rem;
+  }
+  body.dark .action-card h3 { color: #7dd3fc; }
+  .action-card p { color: var(--text-sub); font-size: 0.9rem; }
+  .action-card-link { margin-top: 1.25rem; font-weight: 700; font-size: 0.88rem; color: var(--accent); }
+  .action-card.purple .action-card-link { color: #8b5cf6; }
+
+  /* ── Quick stats ── */
+  .stats-grid { margin-top: 2rem; display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:1rem; }
+  .stat-card {
+    background: var(--surface); border-radius: 1rem; padding: 1.25rem;
+    display: flex; align-items: center; gap: 1rem;
+    border: 1.5px solid var(--stat-border1);
+  }
+  .stat-card.s2 { border-color: var(--stat-border2); }
+  .stat-card.s3 { border-color: var(--stat-border3); }
+  body.rtl .stat-card { flex-direction: row-reverse; }
+  .stat-icon { font-size: 2rem; }
+  .stat-val { font-size: 1.75rem; font-weight: 700; color: #0c4a6e; font-family: var(--ff-display); }
+  body.dark .stat-val { color: #7dd3fc; }
+  .stat-label { font-size: 0.78rem; color: var(--text-sub); font-weight: 600; }
+
+  /* ── Dashboard stat grid ── */
+  .dash-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:1rem; margin-bottom:2rem; }
+  .dash-stat-card {
+    border-radius: 1rem; padding: 1.25rem;
+  }
+  .dash-stat-icon { font-size: 1.6rem; }
+  .dash-stat-val { font-size: 2rem; font-weight: 700; font-family: var(--ff-display); }
+  .dash-stat-label { font-size: 0.8rem; font-weight: 600; color: var(--text-sub); }
+
+  /* ── Table ── */
+  .table-wrap { overflow-x: auto; border-radius: 0.75rem; border: 1px solid var(--border); margin-bottom: 2rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th {
+    padding: 0.6rem 0.75rem; text-align: left; font-weight: 700;
+    color: var(--accent); border-bottom: 2px solid rgba(14,165,233,0.15);
+    background: var(--head-bg); font-family: var(--ff-body);
+  }
+  body.rtl th { text-align: right; }
+  td { padding: 0.6rem 0.75rem; color: var(--text-sub); font-family: var(--ff-body); }
+  td.bold { color: var(--text); font-weight: 600; }
+  tr:nth-child(even) td { background: var(--table-stripe); }
+
+  .badge {
+    padding: 0.2rem 0.6rem; border-radius: 99px;
+    font-weight: 700; font-size: 0.78rem;
+  }
+  .badge-scheduled { background: rgba(14,165,233,0.2); color: #0ea5e9; }
+  .badge-completed { background: rgba(34,197,94,0.2); color: #22c55e; }
+  .badge-cancelled { background: rgba(239,68,68,0.2); color: #ef4444; }
+  .badge-new { background: rgba(34,197,94,0.15); color: #22c55e; }
+  .badge-consult { background: rgba(139,92,246,0.15); color: #8b5cf6; }
+
+  .status-select {
+    padding: 0.25rem 0.5rem !important; font-size: 0.78rem !important; width: auto !important;
+    direction: ltr !important;
+  }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(8,47,73,0.6); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center;
+    z-index: 100; padding: 1rem;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: var(--surface); border-radius: 1.25rem;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.3);
+    width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+  }
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.5rem 1.5rem 0;
+  }
+  body.rtl .modal-header { flex-direction: row-reverse; }
+  .modal-title { font-family: var(--ff-display); color: var(--accent); font-size: 1.25rem; }
+  .modal-close {
+    background: none; border: none; cursor: pointer;
+    font-size: 1.4rem; color: var(--text-muted); line-height: 1;
+  }
+  .modal-body { padding: 1.5rem; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+
+  /* ── Section header ── */
+  h3.section-title { font-family: var(--ff-display); color: var(--accent); margin-bottom: 0.75rem; }
+
+  /* ── Search bar ── */
+  .search-wrap { margin-bottom: 1rem; position: relative; }
+  .search-wrap input {
+    padding-left: 2.2rem !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='M21 21l-4.35-4.35'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 0.6rem center;
+    background-size: 1rem;
+  }
+  body.rtl .search-wrap input {
+    padding-left: 0.75rem !important;
+    padding-right: 2.2rem !important;
+    background-position: calc(100% - 0.6rem) center;
+  }
+
+  /* ── Patient action buttons ── */
+  .btn-action {
+    border: none; border-radius: 0.45rem; padding: 0.3rem 0.65rem;
+    font-size: 0.75rem; font-weight: 700; cursor: pointer;
+    font-family: var(--ff-body); transition: opacity 0.15s, transform 0.15s;
+    white-space: nowrap;
+  }
+  .btn-action:hover { opacity: 0.85; transform: translateY(-1px); }
+  .btn-edit        { background: rgba(14,165,233,0.15); color: #0ea5e9; }
+  .btn-delete      { background: rgba(239,68,68,0.13);  color: #ef4444; }
+  .btn-confirm-yes { background: #ef4444; color: #fff; }
+  .btn-confirm-no  { background: rgba(100,116,139,0.18); color: var(--text-sub); }
+  .action-cell { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
+  .confirm-inline {
+    display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;
+    font-size: 0.75rem; color: var(--text-sub); font-family: var(--ff-body);
+  }
+
+  /* Responsive */
+  @media (max-width: 520px) {
+    .two-col { grid-template-columns: 1fr; }
+    header { height: auto; padding: 0.75rem 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    .header-right { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── Toast ──────────────────────────────────────────────────────────── -->
+<div id="toast"></div>
+
+<!-- ─── Login Page ──────────────────────────────────────────────────────── -->
+<div id="login-page">
+  <div class="login-card">
+    <div class="login-toggles">
+      <button class="toggle-btn-plain" id="login-theme-btn" onclick="toggleTheme()">🌙 Dark</button>
+      <button class="toggle-btn accent" id="login-lang-btn" onclick="toggleLang()">🌐 عربي</button>
+    </div>
+    <div class="tooth-icon-wrap">
+      <div class="tooth-icon-bg">
+        <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
+          <defs>
+            <linearGradient id="tooth-grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#e0f2fe"/>
+              <stop offset="100%" stop-color="#bae6fd"/>
+            </linearGradient>
+          </defs>
+          <path d="M32 6C24 6 14 10 14 22c0 6 2 10 3 15l2 16c0 2 1 3 2 3s2-2 3-6l2-8c1-3 2-4 6-4s5 1 6 4l2 8c1 4 2 6 3 6s2-1 2-3l2-16c1-5 3-9 3-15C50 10 40 6 32 6z" fill="url(#tooth-grad)" stroke="#7dd3fc" stroke-width="1.5"/>
+          <path d="M23 14c-2 2-3 5-3 8" stroke="#93c5fd" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M32 10c3 0 6 1 8 3" stroke="#93c5fd" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+    <h1 class="clinic-name" id="login-clinic-name">Dr. Samar Saad Clinic</h1>
+    <p class="clinic-sub" id="login-staff-portal">Staff Portal — Please sign in</p>
+    <div id="login-error" class="error-box" style="display:none;"></div>
+    <div class="field">
+      <label id="lbl-username">USERNAME</label>
+      <input type="text" id="login-username" placeholder="Enter your username" onkeydown="if(event.key==='Enter')doLogin()" autocomplete="username" />
+    </div>
+    <div class="field">
+      <label id="lbl-password">PASSWORD</label>
+      <input type="password" id="login-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()" autocomplete="current-password" />
+    </div>
+    <button class="btn btn-primary" onclick="doLogin()" id="btn-signin">Sign In</button>
+  </div>
+</div>
+
+<!-- ─── App Shell ──────────────────────────────────────────────────────── -->
+<div id="app">
+  <header>
+    <div class="header-left">
+      <svg width="34" height="34" viewBox="0 0 64 64" fill="none">
+        <defs>
+          <linearGradient id="tooth-grad2" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#e0f2fe"/>
+            <stop offset="100%" stop-color="#bae6fd"/>
+          </linearGradient>
+        </defs>
+        <path d="M32 6C24 6 14 10 14 22c0 6 2 10 3 15l2 16c0 2 1 3 2 3s2-2 3-6l2-8c1-3 2-4 6-4s5 1 6 4l2 8c1 4 2 6 3 6s2-1 2-3l2-16c1-5 3-9 3-15C50 10 40 6 32 6z" fill="url(#tooth-grad2)" stroke="#7dd3fc" stroke-width="1.5"/>
+        <path d="M23 14c-2 2-3 5-3 8" stroke="#93c5fd" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M32 10c3 0 6 1 8 3" stroke="#93c5fd" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <div class="header-clinic-name" id="hdr-clinic-name">Dr. Samar Saad Clinic</div>
+        <div class="header-clinic-sub" id="hdr-clinic-sub">DENTAL MANAGEMENT SYSTEM</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="toggle-btn" onclick="toggleTheme()" id="hdr-theme-btn">🌙 Dark</button>
+      <button class="toggle-btn accent" onclick="toggleLang()" id="hdr-lang-btn">🌐 عربي</button>
+      <div>
+        <div class="header-user-name" id="hdr-user-name"></div>
+        <div class="header-user-role" id="hdr-user-role"></div>
+      </div>
+      <button class="btn-signout" onclick="doSignOut()" id="btn-signout">Sign Out</button>
+    </div>
+  </header>
+
+  <nav id="nav-tabs">
+    <button class="nav-tab active" data-page="menu" onclick="setPage('menu')" id="nav-menu">🏠 Main Menu</button>
+    <button class="nav-tab" data-page="dashboard" onclick="setPage('dashboard')" id="nav-dashboard" style="display:none">📊 Dashboard</button>
+    <button class="nav-tab" data-page="patients-tab" onclick="setPage('patients-tab')" id="nav-patients-tab" style="display:none">👥 Patients</button>
+    <button class="nav-tab" data-page="appointments-tab" onclick="setPage('appointments-tab')" id="nav-appointments-tab" style="display:none">📋 Appointments</button>
+  </nav>
+
+  <main id="main-content"></main>
+</div>
+
+<!-- ─── Register Patient Modal ──────────────────────────────────────────── -->
+<div class="modal-overlay" id="modal-patient">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title" id="m-reg-title">Register Patient</span>
+      <button class="modal-close" onclick="closeModal('patient')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label id="m-lbl-patname">PATIENT NAME</label>
+        <input type="text" id="m-name" placeholder="Full name" />
+      </div>
+      <div class="field">
+        <label id="m-lbl-age">AGE</label>
+        <input type="number" id="m-age" min="0" max="120" placeholder="Age" />
+      </div>
+      <div class="field">
+        <label id="m-lbl-phone">PHONE (11 digits)</label>
+        <input type="text" id="m-phone" class="ltr-input" placeholder="01XXXXXXXXX" maxlength="11" inputmode="numeric" oninput="handlePhone(this)" />
+        <div id="phone-feedback" class="phone-hint">0/11</div>
+      </div>
+      <div class="field">
+        <label id="m-lbl-email">EMAIL</label>
+        <input type="email" id="m-email" class="ltr-input" placeholder="patient@email.com" />
+      </div>
+      <div class="field">
+        <label id="m-lbl-notes">NOTES / CHIEF COMPLAINT</label>
+        <textarea id="m-notes" placeholder="Optional notes..."></textarea>
+      </div>
+      <div class="modal-btns">
+        <button class="btn-sm btn-sm-ghost" onclick="closeModal('patient')" id="m-cancel">Cancel</button>
+        <button class="btn-sm btn-sm-accent" onclick="savePatient()" id="m-save-patient">Save Patient</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Edit Patient Modal ────────────────────────────────────────────────── -->
+<div class="modal-overlay" id="modal-edit-patient">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title" id="m-edit-title">Edit Patient</span>
+      <button class="modal-close" onclick="closeModal('edit-patient')">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="m-edit-id" />
+      <div class="field">
+        <label id="m-edit-lbl-patname">PATIENT NAME</label>
+        <input type="text" id="m-edit-name" placeholder="Full name" />
+      </div>
+      <div class="two-col">
+        <div class="field">
+          <label id="m-edit-lbl-age">AGE</label>
+          <input type="number" id="m-edit-age" min="0" max="120" placeholder="Age" />
+        </div>
+        <div class="field">
+          <label id="m-edit-lbl-type">VISIT TYPE</label>
+          <select id="m-edit-type">
+            <option value="New" id="m-edit-opt-new">New</option>
+            <option value="Consultation" id="m-edit-opt-consult">Consultation</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label id="m-edit-lbl-phone">PHONE (11 digits)</label>
+        <input type="text" id="m-edit-phone" class="ltr-input" placeholder="01XXXXXXXXX" maxlength="11" inputmode="numeric" oninput="handleEditPhone(this)" />
+        <div id="edit-phone-feedback" class="phone-hint">0/11</div>
+      </div>
+      <div class="field">
+        <label id="m-edit-lbl-email">EMAIL</label>
+        <input type="email" id="m-edit-email" class="ltr-input" placeholder="patient@email.com" />
+      </div>
+      <div class="field">
+        <label id="m-edit-lbl-notes">NOTES / CHIEF COMPLAINT</label>
+        <textarea id="m-edit-notes" placeholder="Optional notes..."></textarea>
+      </div>
+      <div class="modal-btns">
+        <button class="btn-sm btn-sm-ghost" onclick="closeModal('edit-patient')" id="m-edit-cancel">Cancel</button>
+        <button class="btn-sm btn-sm-accent" onclick="updatePatient()" id="m-edit-save">Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Appointment Modal ──────────────────────────────────────────────── -->
+<div class="modal-overlay" id="modal-appointment">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title" id="m-appt-title">Reserve Appointment</span>
+      <button class="modal-close" onclick="closeModal('appointment')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label id="m-lbl-patient">PATIENT</label>
+        <div class="search-wrap" style="margin-bottom:0.5rem">
+          <input type="text" id="m-appt-search" placeholder="Search patients…" oninput="filterApptPatients()" autocomplete="off" />
+        </div>
+        <select id="m-appt-patient">
+          <option value="" id="opt-select-patient">— Select patient —</option>
+        </select>
+      </div>
+      <div class="two-col">
+        <div class="field">
+          <label id="m-lbl-date">DATE</label>
+          <input type="date" id="m-appt-date" class="ltr-input" />
+        </div>
+        <div class="field">
+          <label id="m-lbl-time">TIME</label>
+          <input type="time" id="m-appt-time" class="ltr-input" />
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="field">
+          <label id="m-lbl-appt-type">VISIT TYPE</label>
+          <select id="m-appt-type">
+            <option value="New" id="m-appt-opt-new">New</option>
+            <option value="Consultation" id="m-appt-opt-consult">Consultation</option>
+          </select>
+        </div>
+        <div class="field">
+          <label id="m-lbl-reason">REASON / PROCEDURE</label>
+          <input type="text" id="m-appt-reason" placeholder="e.g. Cleaning, Extraction…" />
+        </div>
+      </div>
+      <div class="field">
+        <label id="m-lbl-drnotes">DOCTOR NOTES</label>
+        <textarea id="m-appt-drnotes" style="min-height:70px" placeholder="Optional notes…"></textarea>
+      </div>
+      <div class="modal-btns">
+        <button class="btn-sm btn-sm-ghost" onclick="closeModal('appointment')" id="m-appt-cancel">Cancel</button>
+        <button class="btn-sm btn-sm-accent" onclick="saveAppointment()" id="m-book-appt">Book Appointment</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Edit Appointment Modal ──────────────────────────────────────────── -->
+<div class="modal-overlay" id="modal-edit-appt">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title" id="m-ea-title">Edit Appointment</span>
+      <button class="modal-close" onclick="closeModal('edit-appt')">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="m-ea-id" />
+      <div class="field">
+        <label id="m-ea-lbl-patient">PATIENT</label>
+        <input type="text" id="m-ea-patient-name" disabled
+          style="background:var(--table-stripe);color:var(--text-muted);cursor:not-allowed" />
+      </div>
+      <div class="two-col">
+        <div class="field">
+          <label id="m-ea-lbl-date">DATE</label>
+          <input type="date" id="m-ea-date" class="ltr-input" />
+        </div>
+        <div class="field">
+          <label id="m-ea-lbl-time">TIME</label>
+          <input type="time" id="m-ea-time" class="ltr-input" />
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="field">
+          <label id="m-ea-lbl-type">VISIT TYPE</label>
+          <select id="m-ea-type">
+            <option value="New" id="m-ea-opt-new">New</option>
+            <option value="Consultation" id="m-ea-opt-consult">Consultation</option>
+          </select>
+        </div>
+        <div class="field">
+          <label id="m-ea-lbl-reason">REASON / PROCEDURE</label>
+          <input type="text" id="m-ea-reason" placeholder="e.g. Cleaning, Extraction…" />
+        </div>
+      </div>
+      <div class="field">
+        <label id="m-ea-lbl-status">STATUS</label>
+        <select id="m-ea-status">
+          <option value="Scheduled" id="m-ea-opt-scheduled">Scheduled</option>
+          <option value="Completed" id="m-ea-opt-completed">Completed</option>
+          <option value="Cancelled" id="m-ea-opt-cancelled">Cancelled</option>
+        </select>
+      </div>
+      <div class="field">
+        <label id="m-ea-lbl-drnotes">DOCTOR NOTES</label>
+        <textarea id="m-ea-drnotes" style="min-height:70px" placeholder="Optional notes…"></textarea>
+      </div>
+      <div class="modal-btns">
+        <button class="btn-sm btn-sm-ghost" onclick="closeModal('edit-appt')" id="m-ea-cancel">Cancel</button>
+        <button class="btn-sm btn-sm-accent" onclick="updateAppointment()" id="m-ea-save">Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── Data ─────────────────────────────────────────────────────────────────────
+const STORAGE_KEYS = { patients: 'dc_patients', appointments: 'dc_appointments' };
+let patients = [];
+let appointments = [];
+let currentUser = null;
+let isDark = false;
+let lang = 'en';
+let currentPage = 'menu';
+let refreshInterval = null;
+let searchDashboard = '';
+let searchPatients  = '';
+let searchAppts     = '';
+
+// ─── Storage helpers ─────────────────────────────────────────────────────────
+// Uses window.storage (Claude artifact shared storage) when available,
+// falls back to localStorage so the file works outside of artifacts too.
+
+async function loadData(key) {
+  // Try window.storage first (shared across all users in Claude artifacts)
+  if (typeof window.storage !== 'undefined') {
+    try {
+      const r = await window.storage.get(key, true);
+      return r ? JSON.parse(r.value) : [];
+    } catch {}
+  }
+  // localStorage fallback
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : [];
+  } catch { return []; }
+}
+
+async function saveData(key, value) {
+  const json = JSON.stringify(value);
+  // Try window.storage first
+  if (typeof window.storage !== 'undefined') {
+    try {
+      await window.storage.set(key, json, true);
+      return; // success — don't also write to localStorage
+    } catch {}
+  }
+  // localStorage fallback
+  try { localStorage.setItem(key, json); } catch {}
+}
+
+// ─── Users ────────────────────────────────────────────────────────────────────
+const USERS = [
+  { id:1, username:'doctor',    password:'doc123',  role:'Doctor',    name:'Dr. Samar Saad', nameAr:'د. سمر سعد' },
+  { id:2, username:'assistant', password:'asst123', role:'Assistant', name:'Alex Johnson',   nameAr:'أليكس جونسون' },
+];
+
+// ─── Translations ─────────────────────────────────────────────────────────────
+const T = {
+  en: {
+    clinicName:'Dr. Samar Saad Clinic', clinicSub:'DENTAL MANAGEMENT SYSTEM',
+    signIn:'Sign In', staffPortal:'Staff Portal — Please sign in',
+    username:'Username', password:'Password', enterUsername:'Enter your username',
+    invalidCreds:'Invalid credentials. Please try again.',
+    mainMenu:'Main Menu', dashboard:'Dashboard',
+    welcome:'Welcome back', welcomeSub:'What would you like to do today?',
+    registerPatient:'Register Patient', registerDesc:'Add a new patient or register a returning consultation visit.',
+    registerNow:'Register now →', reserveAppt:'Reserve Appointment',
+    reserveDesc:'Schedule an appointment for an existing patient with a time and date.',
+    bookNow:'Book now →', patients:'Patients', appointments:'Appointments',
+    completed:'Completed', signOut:'Sign Out', doctor:'Doctor', assistant:'Assistant',
+    dashboardSub:'Overview of all patients and appointments.',
+    patientName:'Patient Name', fullName:'Full name', age:'Age', visitType:'Visit Type',
+    phone:'Phone', email:'Email', notes:'Notes / Chief Complaint', optionalNotes:'Optional notes...',
+    cancel:'Cancel', savePatient:'Save Patient',
+    nameRequired:'Name is required.',
+    phoneTooLong:'Phone number must be exactly 11 digits.',
+    phoneOnlyDigits:'Phone number must contain digits only.',
+    selectPatient:'— Select patient —', date:'Date', time:'Time',
+    reason:'Reason / Procedure', reasonPlaceholder:'e.g. Cleaning, Extraction…',
+    doctorNotes:'Doctor Notes', optionalNotesShort:'Optional notes…',
+    bookAppointment:'Book Appointment', apptRequired:'Patient, date and time are required.',
+    allAppointments:'All Appointments', registeredPatients:'Registered Patients',
+    noAppointments:'No appointments yet.', noPatients:'No patients registered yet.',
+    patient:'Patient', status:'Status', action:'Action', registered:'Registered',
+    scheduled:'Scheduled', completedStatus:'Completed', cancelled:'Cancelled',
+    statusUpdated:'Status updated.', registered2:'registered!', bookedFor:'Appointment booked for',
+    totalPatients:'Total Patients', todayAppts:"Today's Appointments",
+    upcoming:'Upcoming', newPatients:'New Patients',
+    new:'New', consultation:'Consultation',
+    dark:'🌙 Dark', light:'☀️ Light', arabic:'🌐 عربي', english:'🌐 English',
+    digits:'digits',
+    editPatient:'Edit Patient', saveChanges:'Save Changes', editAppt:'Edit Appointment',
+    confirmDelete:'Delete this patient? Their appointments will also be removed.',
+    edit:'Edit', delete:'Delete', actions:'Actions',
+    patientsTab:'Patients', appointmentsTab:'Appointments',
+    searchPatients:'Search patients…', searchAppointments:'Search appointments…',
+    searchDashboard:'Search…',
+  },
+  ar: {
+    clinicName:'عيادة د. سمر سعد', clinicSub:'نظام إدارة الأسنان',
+    signIn:'تسجيل الدخول', staffPortal:'بوابة الموظفين — يرجى تسجيل الدخول',
+    username:'اسم المستخدم', password:'كلمة المرور', enterUsername:'أدخل اسم المستخدم',
+    invalidCreds:'بيانات خاطئة. يرجى المحاولة مرة أخرى.',
+    mainMenu:'القائمة الرئيسية', dashboard:'لوحة التحكم',
+    welcome:'مرحباً', welcomeSub:'ماذا تريد أن تفعل اليوم؟',
+    registerPatient:'تسجيل مريض', registerDesc:'إضافة مريض جديد أو تسجيل زيارة استشارة.',
+    registerNow:'← سجّل الآن', reserveAppt:'حجز موعد',
+    reserveDesc:'احجز موعداً لمريض موجود مع تحديد التاريخ والوقت.',
+    bookNow:'← احجز الآن', patients:'المرضى', appointments:'المواعيد',
+    completed:'مكتملة', signOut:'تسجيل الخروج', doctor:'طبيب', assistant:'مساعد',
+    dashboardSub:'نظرة عامة على جميع المرضى والمواعيد.',
+    patientName:'اسم المريض', fullName:'الاسم الكامل', age:'العمر', visitType:'نوع الزيارة',
+    phone:'الهاتف', email:'البريد الإلكتروني', notes:'ملاحظات / الشكوى الرئيسية', optionalNotes:'ملاحظات اختيارية...',
+    cancel:'إلغاء', savePatient:'حفظ المريض',
+    nameRequired:'الاسم مطلوب.',
+    phoneTooLong:'يجب أن يكون رقم الهاتف 11 رقماً بالضبط.',
+    phoneOnlyDigits:'يجب أن يحتوي رقم الهاتف على أرقام فقط.',
+    selectPatient:'— اختر مريضاً —', date:'التاريخ', time:'الوقت',
+    reason:'السبب / الإجراء', reasonPlaceholder:'مثال: تنظيف، خلع…',
+    doctorNotes:'ملاحظات الطبيب', optionalNotesShort:'ملاحظات اختيارية…',
+    bookAppointment:'تأكيد الحجز', apptRequired:'المريض والتاريخ والوقت مطلوبة.',
+    allAppointments:'جميع المواعيد', registeredPatients:'المرضى المسجلون',
+    noAppointments:'لا توجد مواعيد بعد.', noPatients:'لم يتم تسجيل أي مرضى بعد.',
+    patient:'المريض', status:'الحالة', action:'إجراء', registered:'تاريخ التسجيل',
+    scheduled:'مجدول', completedStatus:'مكتمل', cancelled:'ملغى',
+    statusUpdated:'تم تحديث الحالة.', registered2:'تم التسجيل!', bookedFor:'تم حجز موعد لـ',
+    totalPatients:'إجمالي المرضى', todayAppts:'مواعيد اليوم',
+    upcoming:'القادمة', newPatients:'مرضى جدد',
+    new:'جديد', consultation:'استشارة',
+    dark:'🌙 داكن', light:'☀️ فاتح', arabic:'🌐 عربي', english:'🌐 English',
+    digits:'رقم',
+    editPatient:'تعديل المريض', saveChanges:'حفظ التغييرات', editAppt:'تعديل الموعد',
+    confirmDelete:'حذف هذا المريض؟ سيتم حذف مواعيده أيضاً.',
+    edit:'تعديل', delete:'حذف', actions:'إجراءات',
+    patientsTab:'المرضى', appointmentsTab:'المواعيد',
+    searchPatients:'بحث عن مريض…', searchAppointments:'بحث عن موعد…',
+    searchDashboard:'بحث…',
+  }
+};
+
+function t(key) { return T[lang][key] || key; }
+const isRtl = () => lang === 'ar';
+
+// ─── Theme / Lang ─────────────────────────────────────────────────────────────
+function toggleTheme() {
+  isDark = !isDark;
+  document.body.classList.toggle('dark', isDark);
+  applyLangLabels();
+}
+
+function toggleLang() {
+  lang = lang === 'en' ? 'ar' : 'en';
+  document.body.classList.toggle('rtl', isRtl());
+  document.documentElement.setAttribute('lang', lang);
+  document.documentElement.setAttribute('dir', isRtl() ? 'rtl' : 'ltr');
+  applyLangLabels();
+  if (currentUser) renderPage();
+}
+
+function applyLangLabels() {
+  // Login page
+  document.getElementById('login-clinic-name').textContent = t('clinicName');
+  document.getElementById('login-staff-portal').textContent = t('staffPortal');
+  document.getElementById('lbl-username').textContent = isRtl() ? t('username') : 'USERNAME';
+  document.getElementById('lbl-password').textContent = isRtl() ? t('password') : 'PASSWORD';
+  document.getElementById('login-username').placeholder = t('enterUsername');
+  document.getElementById('btn-signin').textContent = t('signIn');
+  document.getElementById('login-theme-btn').textContent = isDark ? t('light') : t('dark');
+  document.getElementById('login-lang-btn').textContent = lang === 'en' ? t('arabic') : t('english');
+
+  // Header
+  document.getElementById('hdr-clinic-name').textContent = t('clinicName');
+  document.getElementById('hdr-clinic-sub').textContent = t('clinicSub');
+  document.getElementById('hdr-theme-btn').textContent = isDark ? t('light') : t('dark');
+  document.getElementById('hdr-lang-btn').textContent = lang === 'en' ? t('arabic') : t('english');
+  document.getElementById('btn-signout').textContent = t('signOut');
+
+  // Nav
+  document.getElementById('nav-menu').textContent = '🏠 ' + t('mainMenu');
+  document.getElementById('nav-dashboard').textContent = '📊 ' + t('dashboard');
+  document.getElementById('nav-patients-tab').textContent = '👥 ' + t('patientsTab');
+  document.getElementById('nav-appointments-tab').textContent = '📋 ' + t('appointmentsTab');
+
+  // Modal labels
+  document.getElementById('m-reg-title').textContent = t('registerPatient');
+  document.getElementById('m-lbl-patname').textContent = isRtl() ? t('patientName') : 'PATIENT NAME';
+  document.getElementById('m-lbl-age').textContent = isRtl() ? t('age') : 'AGE';
+  // Visit type moved to appointment modal — label handled below
+  document.getElementById('m-lbl-phone').textContent = (isRtl() ? t('phone') : 'PHONE') + ' (11 ' + t('digits') + ')';
+  document.getElementById('m-lbl-email').textContent = isRtl() ? t('email') : 'EMAIL';
+  document.getElementById('m-lbl-notes').textContent = isRtl() ? t('notes') : 'NOTES / CHIEF COMPLAINT';
+  document.getElementById('m-cancel').textContent = t('cancel');
+  document.getElementById('m-save-patient').textContent = t('savePatient');
+  // opt-new / opt-consult removed (visit type moved to appointment modal)
+
+  document.getElementById('m-appt-title').textContent = t('reserveAppt');
+  document.getElementById('m-lbl-patient').textContent = isRtl() ? t('patient') : 'PATIENT';
+  document.getElementById('m-lbl-date').textContent = isRtl() ? t('date') : 'DATE';
+  document.getElementById('m-lbl-time').textContent = isRtl() ? t('time') : 'TIME';
+  document.getElementById('m-lbl-reason').textContent = isRtl() ? t('reason') : 'REASON / PROCEDURE';
+  document.getElementById('m-lbl-appt-type').textContent  = isRtl() ? t('visitType') : 'VISIT TYPE';
+  document.getElementById('m-appt-opt-new').textContent     = t('new');
+  document.getElementById('m-appt-opt-consult').textContent = t('consultation');
+  document.getElementById('m-appt-reason').placeholder = t('reasonPlaceholder');
+  document.getElementById('m-lbl-drnotes').textContent = isRtl() ? t('doctorNotes') : 'DOCTOR NOTES';
+  document.getElementById('m-appt-drnotes').placeholder = t('optionalNotesShort');
+  document.getElementById('m-appt-cancel').textContent = t('cancel');
+  document.getElementById('m-book-appt').textContent = t('bookAppointment');
+  document.getElementById('m-name').placeholder = t('fullName');
+  document.getElementById('m-notes').placeholder = t('optionalNotes');
+
+  // Edit patient modal
+  document.getElementById('m-edit-title').textContent = t('editPatient');
+  document.getElementById('m-edit-lbl-patname').textContent = isRtl() ? t('patientName') : 'PATIENT NAME';
+  document.getElementById('m-edit-lbl-age').textContent = isRtl() ? t('age') : 'AGE';
+  document.getElementById('m-edit-lbl-type').textContent = isRtl() ? t('visitType') : 'VISIT TYPE';
+  document.getElementById('m-edit-lbl-phone').textContent = (isRtl() ? t('phone') : 'PHONE') + ' (11 ' + t('digits') + ')';
+  document.getElementById('m-edit-lbl-email').textContent = isRtl() ? t('email') : 'EMAIL';
+  document.getElementById('m-edit-lbl-notes').textContent = isRtl() ? t('notes') : 'NOTES / CHIEF COMPLAINT';
+  document.getElementById('m-edit-cancel').textContent = t('cancel');
+  document.getElementById('m-edit-save').textContent = t('saveChanges');
+  document.getElementById('m-edit-opt-new').textContent = t('new');
+  document.getElementById('m-edit-opt-consult').textContent = t('consultation');
+  document.getElementById('m-edit-name').placeholder = t('fullName');
+  document.getElementById('m-edit-notes').placeholder = t('optionalNotes');
+
+  // Edit appointment modal
+  const eaTitle = document.getElementById('m-ea-title');
+  if (eaTitle) {
+    eaTitle.textContent = t('editAppt');
+    document.getElementById('m-ea-lbl-patient').textContent  = isRtl() ? t('patient') : 'PATIENT';
+    document.getElementById('m-ea-lbl-date').textContent     = isRtl() ? t('date') : 'DATE';
+    document.getElementById('m-ea-lbl-time').textContent     = isRtl() ? t('time') : 'TIME';
+    document.getElementById('m-ea-lbl-type').textContent     = isRtl() ? t('visitType') : 'VISIT TYPE';
+    document.getElementById('m-ea-lbl-reason').textContent   = isRtl() ? t('reason') : 'REASON / PROCEDURE';
+    document.getElementById('m-ea-lbl-status').textContent   = isRtl() ? t('status') : 'STATUS';
+    document.getElementById('m-ea-lbl-drnotes').textContent  = isRtl() ? t('doctorNotes') : 'DOCTOR NOTES';
+    document.getElementById('m-ea-opt-new').textContent      = t('new');
+    document.getElementById('m-ea-opt-consult').textContent  = t('consultation');
+    document.getElementById('m-ea-opt-scheduled').textContent= t('scheduled');
+    document.getElementById('m-ea-opt-completed').textContent= t('completedStatus');
+    document.getElementById('m-ea-opt-cancelled').textContent= t('cancelled');
+    document.getElementById('m-ea-cancel').textContent       = t('cancel');
+    document.getElementById('m-ea-save').textContent         = t('saveChanges');
+    document.getElementById('m-ea-reason').placeholder       = t('reasonPlaceholder');
+    document.getElementById('m-ea-drnotes').placeholder      = t('optionalNotesShort');
+  }
+
+  if (currentUser) {
+    document.getElementById('hdr-user-name').textContent = isRtl() ? currentUser.nameAr : currentUser.name;
+    document.getElementById('hdr-user-role').textContent = isRtl()
+      ? (currentUser.role === 'Doctor' ? t('doctor') : t('assistant'))
+      : currentUser.role;
+  }
+}
+
+// ─── Toast ─────────────────────────────────────────────────────────────────────
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(el._timer);
+  el._timer = setTimeout(() => { el.style.display = 'none'; }, 3000);
+}
+
+// ─── Login ─────────────────────────────────────────────────────────────────────
+function doLogin() {
+  const uname = document.getElementById('login-username').value.trim();
+  const pass  = document.getElementById('login-password').value;
+  const found = USERS.find(u => u.username === uname && u.password === pass);
+  const errEl = document.getElementById('login-error');
+  if (!found) {
+    errEl.textContent = t('invalidCreds');
+    errEl.style.display = 'block';
+    return;
+  }
+  errEl.style.display = 'none';
+  currentUser = found;
+  document.getElementById('login-page').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+
+  // Doctor sees Dashboard; Assistant sees Patients + Appointments tabs
+  document.getElementById('nav-dashboard').style.display        = found.role === 'Doctor' ? '' : 'none';
+  document.getElementById('nav-patients-tab').style.display     = found.role === 'Assistant' ? '' : 'none';
+  document.getElementById('nav-appointments-tab').style.display = found.role === 'Assistant' ? '' : 'none';
+
+  applyLangLabels();
+  loadAll().then(() => renderPage());
+
+  // Poll shared storage every 3s for cross-device sync
+  if (refreshInterval) clearInterval(refreshInterval);
+  refreshInterval = setInterval(pollSharedData, 3000);
+}
+
+function doSignOut() {
+  currentUser = null;
+  if (refreshInterval) clearInterval(refreshInterval);
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-page').style.display = 'flex';
+  document.getElementById('login-username').value = '';
+  document.getElementById('login-password').value = '';
+  currentPage = 'menu';
+}
+
+// ─── Data loading ─────────────────────────────────────────────────────────────
+async function loadAll() {
+  [patients, appointments] = await Promise.all([
+    loadData(STORAGE_KEYS.patients),
+    loadData(STORAGE_KEYS.appointments)
+  ]);
+  // Sync fingerprint so the next poll won't treat our own data as a remote change
+  _lastPatientCount = patients.length;
+  _lastApptCount    = appointments.length;
+  _lastApptStatuses = [...appointments].sort((a,b) => a.id - b.id).map(a => a.id + ':' + a.status).join(',');
+  renderPage();
+}
+
+// ─── Cross-device sync polling (every 3s) ────────────────────────────────────
+let _lastPatientCount = -1;
+let _lastApptCount    = -1;
+let _lastApptStatuses = '';
+
+async function pollSharedData() {
+  // Don't disrupt user while they're actively filling a form
+  if (document.querySelector('.modal-overlay.open')) return;
+
+  const [newPatients, newAppts] = await Promise.all([
+    loadData(STORAGE_KEYS.patients),
+    loadData(STORAGE_KEYS.appointments)
+  ]);
+
+  // Full fingerprint: every appointment's id + status, sorted for stability
+  const fingerprint = a => [...a].sort((x,y) => x.id - y.id).map(r => r.id + ':' + r.status).join(',');
+  const newApptFp  = fingerprint(newAppts);
+  const newPatFp   = newPatients.map(p => p.id).sort().join(',');
+  const curPatFp   = patients.map(p => p.id).sort().join(',');
+
+  const patientsChanged = newPatFp   !== curPatFp;
+  const apptsChanged    = newApptFp  !== _lastApptStatuses;
+
+  if (patientsChanged || apptsChanged) {
+    // Capture counts BEFORE updating so toast is accurate
+    const prevPatLen  = patients.length;
+    const prevApptLen = appointments.length;
+    const isFirstLoad = _lastPatientCount === -1;
+
+    patients          = newPatients;
+    appointments      = newAppts;
+    _lastPatientCount = patients.length;
+    _lastApptCount    = appointments.length;
+    _lastApptStatuses = newApptFp;
+
+    renderPage();
+
+    // Only show sync toast for genuine remote changes (not first load, not own saves)
+    if (!isFirstLoad) {
+      if (patients.length > prevPatLen) {
+        showToast('🔄 ' + (patients.length - prevPatLen) + ' new patient(s) synced');
+      } else if (appointments.length > prevApptLen) {
+        showToast('🔄 ' + (appointments.length - prevApptLen) + ' new appointment(s) synced');
+      } else if (apptsChanged) {
+        showToast('🔄 ' + t('statusUpdated'));
+      }
+    }
+  }
+}
+
+// ─── Navigation ───────────────────────────────────────────────────────────────
+function setPage(p) {
+  currentPage = p;
+  document.querySelectorAll('.nav-tab').forEach(el => {
+    el.classList.toggle('active', el.dataset.page === p);
+  });
+  renderPage();
+}
+
+// ─── Phone validation ─────────────────────────────────────────────────────────
+function handlePhone(input) {
+  const raw = input.value;
+  const digits = raw.replace(/\D/g, '');
+  // Hard cap at 11 digits
+  input.value = digits.slice(0, 11);
+  const fb = document.getElementById('phone-feedback');
+  if (raw !== digits) {
+    fb.className = 'phone-error';
+    fb.textContent = t('phoneOnlyDigits');
+    input.classList.add('phone-invalid');
+  } else if (digits.length > 0 && digits.length < 11) {
+    fb.className = 'phone-error';
+    fb.textContent = t('phoneTooLong');
+    input.classList.add('phone-invalid');
+  } else {
+    fb.className = 'phone-hint';
+    fb.textContent = digits.length + '/11';
+    input.classList.remove('phone-invalid');
+  }
+}
+
+// ─── Modal helpers ────────────────────────────────────────────────────────────
+function openModal(name) {
+  if (name === 'appointment') populatePatientSelect();
+  document.getElementById('modal-' + name).classList.add('open');
+}
+function closeModal(name) {
+  document.getElementById('modal-' + name).classList.remove('open');
+  if (name === 'patient') {
+    document.getElementById('m-name').value = '';
+    document.getElementById('m-age').value = '';
+    document.getElementById('m-phone').value = '';
+    document.getElementById('m-email').value = '';
+    document.getElementById('m-notes').value = '';
+    // visit type now lives in appointment modal
+    const fb = document.getElementById('phone-feedback');
+    fb.className = 'phone-hint'; fb.textContent = '0/11';
+    document.getElementById('m-phone').classList.remove('phone-invalid');
+  }
+  if (name === 'edit-patient') {
+    document.getElementById('m-edit-id').value    = '';
+    document.getElementById('m-edit-name').value  = '';
+    document.getElementById('m-edit-age').value   = '';
+    document.getElementById('m-edit-phone').value = '';
+    document.getElementById('m-edit-email').value = '';
+    document.getElementById('m-edit-notes').value = '';
+    document.getElementById('m-edit-type').value  = 'New';
+    const efb = document.getElementById('edit-phone-feedback');
+    efb.className = 'phone-hint'; efb.textContent = '0/11';
+    document.getElementById('m-edit-phone').classList.remove('phone-invalid');
+  }
+  if (name === 'appointment') {
+    document.getElementById('m-appt-search').value  = '';
+    document.getElementById('m-appt-patient').value = '';
+    document.getElementById('m-appt-type').value    = 'New';
+    document.getElementById('m-appt-date').value = '';
+    document.getElementById('m-appt-time').value = '';
+    document.getElementById('m-appt-reason').value = '';
+    document.getElementById('m-appt-drnotes').value = '';
+  }
+  if (name === 'edit-appt') {
+    document.getElementById('m-ea-id').value          = '';
+    document.getElementById('m-ea-patient-name').value = '';
+    document.getElementById('m-ea-date').value        = '';
+    document.getElementById('m-ea-time').value        = '';
+    document.getElementById('m-ea-type').value        = 'New';
+    document.getElementById('m-ea-reason').value      = '';
+    document.getElementById('m-ea-status').value      = 'Scheduled';
+    document.getElementById('m-ea-drnotes').value     = '';
+  }
+}
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => {
+    if (e.target === el) {
+      const id = el.id.replace('modal-', '');
+      closeModal(id);
+    }
+  });
+});
+
+function populatePatientSelect() {
+  const searchEl = document.getElementById('m-appt-search');
+  if (searchEl) searchEl.value = '';
+  renderPatientSelectOptions('');
+}
+
+function filterApptPatients() {
+  const q = (document.getElementById('m-appt-search').value || '').toLowerCase();
+  renderPatientSelectOptions(q);
+}
+
+function renderPatientSelectOptions(q) {
+  const sel = document.getElementById('m-appt-patient');
+  const prev = sel.value;
+  sel.innerHTML = `<option value="">${t('selectPatient')}</option>`;
+  patients
+    .filter(p => !q || p.name.toLowerCase().includes(q) || (p.phone||'').includes(q))
+    .forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.name;
+      if (String(p.id) === String(prev)) opt.selected = true;
+      sel.appendChild(opt);
+    });
+}
+
+// ─── Save Patient ─────────────────────────────────────────────────────────────
+async function savePatient() {
+  const name  = document.getElementById('m-name').value.trim();
+  const age   = document.getElementById('m-age').value;
+  const phone = document.getElementById('m-phone').value;
+  const email = document.getElementById('m-email').value.trim();
+  const notes = document.getElementById('m-notes').value.trim();
+  if (!name) { alert(t('nameRequired')); return; }
+  if (phone.length > 0 && phone.length !== 11) { alert(t('phoneTooLong')); return; }
+
+  const p = { id: Date.now(), name, age, phone, email, notes, type: 'New', registeredAt: new Date().toISOString() };
+  patients.push(p);
+  await saveData(STORAGE_KEYS.patients, patients);
+  // Sync fingerprint so next poll doesn't treat this as a remote change
+  _lastPatientCount = patients.length;
+  closeModal('patient');
+  showToast('✓ ' + name + ' — ' + t('registered2'));
+  renderPage();
+}
+
+// ─── Save Appointment ─────────────────────────────────────────────────────────
+async function saveAppointment() {
+  const pid    = document.getElementById('m-appt-patient').value;
+  const date   = document.getElementById('m-appt-date').value;
+  const time   = document.getElementById('m-appt-time').value;
+  const type   = document.getElementById('m-appt-type').value;
+  const reason = document.getElementById('m-appt-reason').value.trim();
+  const note   = document.getElementById('m-appt-drnotes').value.trim();
+
+  if (!pid || !date || !time) { alert(t('apptRequired')); return; }
+
+  const patient = patients.find(p => String(p.id) === String(pid));
+  // Update the patient's visit type to match what was selected
+  const patIdx = patients.findIndex(p => String(p.id) === String(pid));
+  if (patIdx >= 0) {
+    patients[patIdx].type = type;
+    await saveData(STORAGE_KEYS.patients, patients);
+    _lastPatientCount = patients.length;
+  }
+  const a = {
+    id: Date.now(), patientId: pid,
+    patientName: patient ? patient.name : 'Unknown',
+    date, time, type, reason, doctorNote: note,
+    status: 'Scheduled', createdAt: new Date().toISOString()
+  };
+  appointments.push(a);
+  await saveData(STORAGE_KEYS.appointments, appointments);
+  // Sync fingerprint so next poll doesn't treat this as a remote change
+  _lastApptCount    = appointments.length;
+  _lastApptStatuses = [...appointments].sort((x,y) => x.id - y.id).map(r => r.id + ':' + r.status).join(',');
+  closeModal('appointment');
+  showToast('✓ ' + t('bookedFor') + ' ' + a.patientName);
+  renderPage();
+}
+
+// ─── Edit / Delete Patient ───────────────────────────────────────────────────
+function openEditPatient(id) {
+  const p = patients.find(p => p.id === +id);
+  if (!p) return;
+  document.getElementById('m-edit-id').value    = p.id;
+  document.getElementById('m-edit-name').value  = p.name;
+  document.getElementById('m-edit-age').value   = p.age || '';
+  document.getElementById('m-edit-phone').value = p.phone || '';
+  document.getElementById('m-edit-email').value = p.email || '';
+  document.getElementById('m-edit-notes').value = p.notes || '';
+  document.getElementById('m-edit-type').value  = p.type || 'New';
+  const efb = document.getElementById('edit-phone-feedback');
+  efb.className = 'phone-hint';
+  efb.textContent = (p.phone || '').length + '/11';
+  document.getElementById('m-edit-phone').classList.remove('phone-invalid');
+  document.getElementById('modal-edit-patient').classList.add('open');
+}
+
+function handleEditPhone(input) {
+  const raw    = input.value;
+  const digits = raw.replace(/\D/g, '');
+  input.value  = digits.slice(0, 11);
+  const fb = document.getElementById('edit-phone-feedback');
+  if (raw !== digits) {
+    fb.className = 'phone-error'; fb.textContent = t('phoneOnlyDigits');
+    input.classList.add('phone-invalid');
+  } else if (digits.length > 0 && digits.length < 11) {
+    fb.className = 'phone-error'; fb.textContent = t('phoneTooLong');
+    input.classList.add('phone-invalid');
+  } else {
+    fb.className = 'phone-hint'; fb.textContent = digits.length + '/11';
+    input.classList.remove('phone-invalid');
+  }
+}
+
+async function updatePatient() {
+  const id    = +document.getElementById('m-edit-id').value;
+  const name  = document.getElementById('m-edit-name').value.trim();
+  const age   = document.getElementById('m-edit-age').value;
+  const phone = document.getElementById('m-edit-phone').value;
+  const email = document.getElementById('m-edit-email').value.trim();
+  const notes = document.getElementById('m-edit-notes').value.trim();
+  const type  = document.getElementById('m-edit-type').value;
+
+  if (!name) { alert(t('nameRequired')); return; }
+  if (phone.length > 0 && phone.length !== 11) { alert(t('phoneTooLong')); return; }
+
+  const idx = patients.findIndex(p => p.id === id);
+  if (idx < 0) return;
+  patients[idx] = { ...patients[idx], name, age, phone, email, notes, type };
+
+  // Cascade name update to linked appointments
+  appointments = appointments.map(a =>
+    +a.patientId === id ? { ...a, patientName: name } : a
+  );
+
+  await saveData(STORAGE_KEYS.patients, patients);
+  await saveData(STORAGE_KEYS.appointments, appointments);
+
+  _lastPatientCount = patients.length;
+  _lastApptStatuses = [...appointments].sort((a,b) => a.id - b.id).map(a => a.id + ':' + a.status).join(',');
+
+  closeModal('edit-patient');
+  showToast('✓ ' + name + ' — ' + t('saveChanges'));
+  renderPage();
+}
+
+// Show inline Yes/No confirmation inside the table row
+function showDeleteConfirm(id) {
+  // Dismiss any other open confirmations first
+  document.querySelectorAll('.confirm-inline').forEach(el => {
+    const cell = el.closest('.action-cell');
+    if (cell) cell.innerHTML =
+      `<button class="btn-action btn-edit"  onclick="openEditPatient(${id})">✏️ ${t('edit')}</button>
+       <button class="btn-action btn-delete" onclick="showDeleteConfirm(${id})">🗑️ ${t('delete')}</button>`;
+  });
+
+  const btn = document.querySelector(`.btn-delete[onclick="showDeleteConfirm(${id})"]`);
+  if (!btn) return;
+  const cell = btn.closest('.action-cell');
+  if (!cell) return;
+
+  cell.innerHTML = `
+    <span class="confirm-inline">
+      <span style="color:var(--text);font-weight:600">${t('confirmDelete')}</span>
+      <button class="btn-action btn-confirm-yes" onclick="doDeletePatient(${id})">✓</button>
+      <button class="btn-action btn-confirm-no"  onclick="cancelDeleteConfirm(${id})">✕</button>
+    </span>`;
+}
+
+function cancelDeleteConfirm(id) {
+  // Re-render the page to restore normal buttons
+  renderPage();
+}
+
+async function doDeletePatient(id) {
+  const p = patients.find(p => p.id === +id);
+  if (!p) return;
+
+  patients     = patients.filter(p => p.id !== +id);
+  appointments = appointments.filter(a => +a.patientId !== +id);
+
+  await saveData(STORAGE_KEYS.patients, patients);
+  await saveData(STORAGE_KEYS.appointments, appointments);
+
+  _lastPatientCount = patients.length;
+  _lastApptCount    = appointments.length;
+  _lastApptStatuses = [...appointments].sort((a,b) => a.id - b.id).map(a => a.id + ':' + a.status).join(',');
+
+  showToast('🗑️ ' + p.name + ' — ' + t('delete'));
+  renderPage();
+}
+
+// ─── Edit Appointment ────────────────────────────────────────────────────────
+function openEditAppt(id) {
+  const a = appointments.find(a => a.id === +id);
+  if (!a) return;
+  document.getElementById('m-ea-id').value           = a.id;
+  document.getElementById('m-ea-patient-name').value = a.patientName;
+  document.getElementById('m-ea-date').value         = a.date;
+  document.getElementById('m-ea-time').value         = a.time;
+  document.getElementById('m-ea-type').value         = a.type || 'New';
+  document.getElementById('m-ea-reason').value       = a.reason || '';
+  document.getElementById('m-ea-status').value       = a.status || 'Scheduled';
+  document.getElementById('m-ea-drnotes').value      = a.doctorNote || '';
+  document.getElementById('modal-edit-appt').classList.add('open');
+}
+
+async function updateAppointment() {
+  const id     = +document.getElementById('m-ea-id').value;
+  const date   = document.getElementById('m-ea-date').value;
+  const time   = document.getElementById('m-ea-time').value;
+  const type   = document.getElementById('m-ea-type').value;
+  const reason = document.getElementById('m-ea-reason').value.trim();
+  const status = document.getElementById('m-ea-status').value;
+  const note   = document.getElementById('m-ea-drnotes').value.trim();
+
+  if (!date || !time) { alert(t('apptRequired')); return; }
+
+  const idx = appointments.findIndex(a => a.id === id);
+  if (idx < 0) return;
+
+  // If type changed, also update the patient's type record
+  if (appointments[idx].type !== type) {
+    const patIdx = patients.findIndex(p => String(p.id) === String(appointments[idx].patientId));
+    if (patIdx >= 0) {
+      patients[patIdx].type = type;
+      await saveData(STORAGE_KEYS.patients, patients);
+      _lastPatientCount = patients.length;
+    }
+  }
+
+  appointments[idx] = { ...appointments[idx], date, time, type, reason, status, doctorNote: note };
+  await saveData(STORAGE_KEYS.appointments, appointments);
+
+  _lastApptStatuses = [...appointments].sort((a,b) => a.id - b.id).map(a => a.id + ':' + a.status).join(',');
+  _lastApptCount    = appointments.length;
+
+  closeModal('edit-appt');
+  showToast('✓ ' + t('saveChanges'));
+  refreshApptsInPlace();
+  // Also refresh stat cards fully since status may have changed
+  renderPage();
+}
+
+// ─── Status change ────────────────────────────────────────────────────────────
+async function changeStatus(id, status) {
+  const idx = appointments.findIndex(a => a.id === +id);
+  if (idx < 0) return;
+  appointments[idx].status = status;
+  await saveData(STORAGE_KEYS.appointments, appointments);
+  // Update fingerprint so next poll doesn't treat this as a remote change
+  _lastApptStatuses = [...appointments].sort((a,b) => a.id - b.id).map(a => a.id + ':' + a.status).join(',');
+  _lastApptCount    = appointments.length;
+  showToast('✓ ' + t('statusUpdated'));
+  // Re-render the appointments table and stat cards in-place (no full page reload)
+  refreshApptsInPlace();
+}
+
+function refreshApptsInPlace() {
+  const todayStr = today();
+  // Update stat cards if on dashboard
+  const todayEl    = document.getElementById('stat-today');
+  const upcomingEl = document.getElementById('stat-upcoming');
+  const completedEl= document.getElementById('stat-completed');
+  if (todayEl)    todayEl.textContent    = appointments.filter(a => a.date === todayStr && a.status === 'Scheduled').length;
+  if (upcomingEl) upcomingEl.textContent = appointments.filter(a => a.date > todayStr  && a.status === 'Scheduled').length;
+  if (completedEl)completedEl.textContent= appointments.filter(a => a.status === 'Completed').length;
+  // Update menu stats
+  const menuCompletedEl = document.getElementById('menu-stat-completed');
+  if (menuCompletedEl) menuCompletedEl.textContent = appointments.filter(a => a.status === 'Completed').length;
+  const menuApptsEl = document.getElementById('menu-stat-appts');
+  if (menuApptsEl) menuApptsEl.textContent = appointments.filter(a => a.status === 'Scheduled').length;
+  // Update appointment table body
+  const q = searchDashboard.toLowerCase();
+  const dashBody = document.getElementById('dash-appt-tbody');
+  if (dashBody) dashBody.innerHTML = buildApptRows(
+    [...appointments].filter(a => matchAppt(a, q)).sort((a,b) => a.date.localeCompare(b.date))
+  );
+  const apptTabBody = document.getElementById('appts-tab-tbody');
+  if (apptTabBody) apptTabBody.innerHTML = buildApptRowsReadonly(
+    [...appointments].filter(a => matchAppt(a, searchAppts.toLowerCase())).sort((a,b) => a.date.localeCompare(b.date))
+  );
+}
+
+// ─── Render ───────────────────────────────────────────────────────────────────
+function renderPage() {
+  const main = document.getElementById('main-content');
+  if (!currentUser) return;
+  if (currentPage === 'menu') {
+    main.innerHTML = renderMenu();
+  } else if (currentPage === 'dashboard') {
+    main.innerHTML = renderDashboard();
+  } else if (currentPage === 'patients-tab') {
+    main.innerHTML = renderPatientsTab();
+  } else if (currentPage === 'appointments-tab') {
+    main.innerHTML = renderAppointmentsTab();
+  }
+}
+
+function getFirstName() {
+  const displayName = isRtl() ? currentUser.nameAr : currentUser.name;
+  if (isRtl()) {
+    // Skip title tokens that end with '.' (e.g. 'د.') and take the first real name
+    const parts = displayName.split(' ').filter(w => w && !w.endsWith('.'));
+    return parts[0] || displayName;
+  } else {
+    const parts = displayName.split(' ').filter(w => !w.startsWith('Dr'));
+    return parts[0] || displayName;
+  }
+}
+
+function today() { return new Date().toISOString().slice(0, 10); }
+
+// ─── Menu Page ────────────────────────────────────────────────────────────────
+function renderMenu() {
+  const scheduledCount = appointments.filter(a => a.status === 'Scheduled').length;
+  const completedCount  = appointments.filter(a => a.status === 'Completed').length;
+  return `
+  <h2 class="page-title">${t('welcome')}, ${getFirstName()} 👋</h2>
+  <p class="page-sub">${t('welcomeSub')}</p>
+  <div class="action-grid">
+    <div class="action-card blue" onclick="openModal('patient')">
+      <div class="action-card-icon">🦷</div>
+      <h3>${t('registerPatient')}</h3>
+      <p>${t('registerDesc')}</p>
+      <div class="action-card-link">${t('registerNow')}</div>
+    </div>
+    <div class="action-card purple" onclick="openModal('appointment')">
+      <div class="action-card-icon">📅</div>
+      <h3>${t('reserveAppt')}</h3>
+      <p>${t('reserveDesc')}</p>
+      <div class="action-card-link">${t('bookNow')}</div>
+    </div>
+  </div>
+  <div class="stats-grid" id="menu-stats">
+    <div class="stat-card s1">
+      <div class="stat-icon">👥</div>
+      <div><div class="stat-val">${patients.length}</div><div class="stat-label">${t('patients')}</div></div>
+    </div>
+    <div class="stat-card s2">
+      <div class="stat-icon">📋</div>
+      <div><div class="stat-val" id="menu-stat-appts">${scheduledCount}</div><div class="stat-label">${t('appointments')}</div></div>
+    </div>
+    <div class="stat-card s3">
+      <div class="stat-icon">✅</div>
+      <div><div class="stat-val" id="menu-stat-completed">${completedCount}</div><div class="stat-label">${t('completed')}</div></div>
+    </div>
+  </div>`;
+}
+
+
+// ─── Dashboard Page ───────────────────────────────────────────────────────────
+function renderDashboard() {
+  const todayStr = today();
+  const todayCount    = appointments.filter(a => a.date === todayStr && a.status === 'Scheduled').length;
+  const upcomingCount = appointments.filter(a => a.date > todayStr  && a.status === 'Scheduled').length;
+  const newCount      = patients.filter(p => p.type === 'New').length;
+
+  const statusColors = { Scheduled:'#0ea5e9', Completed:'#22c55e', Cancelled:'#ef4444' };
+  const statusLabels = { Scheduled: t('scheduled'), Completed: t('completedStatus'), Cancelled: t('cancelled') };
+  const badgeClass   = { Scheduled:'badge-scheduled', Completed:'badge-completed', Cancelled:'badge-cancelled' };
+
+  const q = searchDashboard.toLowerCase();
+  const sortedAppts = [...appointments]
+    .filter(a => matchAppt(a, q))
+    .sort((a,b) => a.date.localeCompare(b.date));
+  const filteredPatsDash = patients.filter(p => matchPatient(p, q));
+
+  const typeLabel = tp => tp === 'New' ? t('new') : tp === 'Consultation' ? t('consultation') : '—';
+  const typeBadge = tp => tp === 'New' ? 'badge-new' : 'badge-consult';
+  const apptRows = sortedAppts.map((a, i) => `
+    <tr>
+      <td class="bold">${escHtml(a.patientName)}</td>
+      <td>${a.date}</td>
+      <td>${a.time}</td>
+      <td>${a.type ? `<span class="badge ${typeBadge(a.type)}">${typeLabel(a.type)}</span>` : '—'}</td>
+      <td>${escHtml(a.reason || '—')}</td>
+      <td><span class="badge ${badgeClass[a.status] || ''}">${statusLabels[a.status] || a.status}</span></td>
+      <td>
+        <div class="action-cell">
+          <select class="status-select" onchange="changeStatus(${a.id}, this.value)">
+            <option value="Scheduled" ${a.status==='Scheduled'?'selected':''}>${t('scheduled')}</option>
+            <option value="Completed" ${a.status==='Completed'?'selected':''}>${t('completedStatus')}</option>
+            <option value="Cancelled" ${a.status==='Cancelled'?'selected':''}>${t('cancelled')}</option>
+          </select>
+          <button class="btn-action btn-edit" onclick="openEditAppt(${a.id})">✏️ ${t('edit')}</button>
+        </div>
+      </td>
+    </tr>`).join('');
+
+  const patientRows = filteredPatsDash.map((p, i) => `
+    <tr>
+      <td class="bold">${escHtml(p.name)}</td>
+      <td>${p.age || '—'}</td>
+      <td class="ltr-input">${escHtml(p.phone || '—')}</td>
+      <td>${escHtml(p.email || '—')}</td>
+      <td style="font-size:0.8rem">${new Date(p.registeredAt).toLocaleDateString()}</td>
+      <td>
+        <div class="action-cell">
+          <button class="btn-action btn-edit"  onclick="openEditPatient(${p.id})">✏️ ${t('edit')}</button>
+          <button class="btn-action btn-delete" onclick="showDeleteConfirm(${p.id})">🗑️ ${t('delete')}</button>
+        </div>
+      </td>
+    </tr>`).join('');
+
+  return `
+  <h2 class="page-title">${t('dashboard')}</h2>
+  <p class="page-sub">${t('dashboardSub')}</p>
+  <div class="search-wrap">
+    <input type="text" placeholder="${t('searchDashboard')}" value="${escHtml(searchDashboard)}"
+      oninput="searchDashboard=this.value;updateDashboardTables()" style="max-width:360px" id="input-search-dashboard" />
+  </div>
+
+  <div class="dash-stats">
+    <div class="dash-stat-card" style="background:linear-gradient(135deg,#0ea5e933,#0ea5e911);border:1.5px solid #0ea5e955">
+      <div class="dash-stat-icon">🦷</div>
+      <div class="dash-stat-val" style="color:#0ea5e9">${patients.length}</div>
+      <div class="dash-stat-label">${t('totalPatients')}</div>
+    </div>
+    <div class="dash-stat-card" style="background:linear-gradient(135deg,#8b5cf633,#8b5cf611);border:1.5px solid #8b5cf655">
+      <div class="dash-stat-icon">📅</div>
+      <div class="dash-stat-val" style="color:#8b5cf6" id="stat-today">${todayCount}</div>
+      <div class="dash-stat-label">${t('todayAppts')}</div>
+    </div>
+    <div class="dash-stat-card" style="background:linear-gradient(135deg,#f59e0b33,#f59e0b11);border:1.5px solid #f59e0b55">
+      <div class="dash-stat-icon">⏰</div>
+      <div class="dash-stat-val" style="color:#f59e0b" id="stat-upcoming">${upcomingCount}</div>
+      <div class="dash-stat-label">${t('upcoming')}</div>
+    </div>
+    <div class="dash-stat-card" style="background:linear-gradient(135deg,#22c55e33,#22c55e11);border:1.5px solid #22c55e55">
+      <div class="dash-stat-icon">✨</div>
+      <div class="dash-stat-val" style="color:#22c55e" id="stat-completed">${newCount}</div>
+      <div class="dash-stat-label">${t('newPatients')}</div>
+    </div>
+  </div>
+
+  <h3 class="section-title">${t('allAppointments')}</h3>
+  ${appointments.length === 0
+    ? `<p style="color:var(--text-muted);margin-bottom:2rem">${t('noAppointments')}</p>`
+    : `<div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>${t('patient')}</th><th>${t('date')}</th><th>${t('time')}</th>
+            <th>${t('visitType')}</th><th>${t('reason')}</th><th>${t('status')}</th><th>${t('action')}</th>
+          </tr></thead>
+          <tbody id="dash-appt-tbody">${apptRows}</tbody>
+        </table>
+      </div>`
+  }
+
+  <h3 class="section-title">${t('registeredPatients')}</h3>
+  ${patients.length === 0
+    ? `<p style="color:var(--text-muted)">${t('noPatients')}</p>`
+    : `<div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>${t('patientName')}</th><th>${t('age')}</th>
+            <th>${t('phone')}</th><th>${t('email')}</th><th>${t('registered')}</th><th>${t('actions')}</th>
+          </tr></thead>
+          <tbody id="dash-pat-tbody">${patientRows}</tbody>
+        </table>
+      </div>`
+  }`;
+}
+
+// ─── Patients Tab (Assistant) ────────────────────────────────────────────────
+function renderPatientsTab() {
+  const q = searchPatients.toLowerCase();
+  const filtered = patients.filter(p => matchPatient(p, q));
+  const rows = buildPatientRowsReadonly(filtered);
+  return `
+  <h2 class="page-title">${t('patientsTab')}</h2>
+  <div class="search-wrap">
+    <input type="text" placeholder="${t('searchPatients')}" value="${escHtml(searchPatients)}"
+      oninput="searchPatients=this.value;updatePatientsTable()" style="max-width:360px" id="input-search-patients" />
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>${t('patientName')}</th><th>${t('age')}</th>
+        <th>${t('phone')}</th><th>${t('email')}</th><th>${t('registered')}</th>
+      </tr></thead>
+      <tbody id="patients-tab-tbody">${rows}</tbody>
+    </table>
+  </div>`;
+}
+
+// ─── Appointments Tab (Assistant) ─────────────────────────────────────────────
+function renderAppointmentsTab() {
+  const q = searchAppts.toLowerCase();
+  const filtered = [...appointments].filter(a => matchAppt(a, q)).sort((a,b) => a.date.localeCompare(b.date));
+  const rows = buildApptRowsReadonly(filtered);
+  return `
+  <h2 class="page-title">${t('appointmentsTab')}</h2>
+  <div class="search-wrap">
+    <input type="text" placeholder="${t('searchAppointments')}" value="${escHtml(searchAppts)}"
+      oninput="searchAppts=this.value;updateApptsTable()" style="max-width:360px" id="input-search-appts" />
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>${t('patient')}</th><th>${t('date')}</th><th>${t('time')}</th>
+        <th>${t('visitType')}</th><th>${t('reason')}</th><th>${t('status')}</th>
+      </tr></thead>
+      <tbody id="appts-tab-tbody">${rows}</tbody>
+    </table>
+  </div>`;
+}
+
+// ─── Search helpers (targeted DOM updates — no full re-render) ───────────────
+
+function matchAppt(a, q) {
+  if (!q) return true;
+  // Support date search as YYYY-MM-DD, DD/MM/YYYY, or partial month/day
+  return a.patientName.toLowerCase().includes(q) ||
+         (a.reason||'').toLowerCase().includes(q) ||
+         a.date.includes(q) ||
+         formatDateLocal(a.date).includes(q);
+}
+
+function matchPatient(p, q) {
+  if (!q) return true;
+  return p.name.toLowerCase().includes(q) ||
+         (p.phone||'').includes(q) ||
+         (p.email||'').toLowerCase().includes(q) ||
+         formatDateLocal(p.registeredAt ? p.registeredAt.slice(0,10) : '').includes(q);
+}
+
+function formatDateLocal(isoDate) {
+  if (!isoDate) return '';
+  try { return new Date(isoDate).toLocaleDateString(); } catch { return isoDate; }
+}
+
+function buildApptRows(list) {
+  const statusLabels = { Scheduled: t('scheduled'), Completed: t('completedStatus'), Cancelled: t('cancelled') };
+  const badgeClass   = { Scheduled:'badge-scheduled', Completed:'badge-completed', Cancelled:'badge-cancelled' };
+  const typeLabel    = tp => tp === 'New' ? t('new') : tp === 'Consultation' ? t('consultation') : '—';
+  const typeBadge    = tp => tp === 'New' ? 'badge-new' : 'badge-consult';
+  return list.map(a => `
+    <tr>
+      <td class="bold">${escHtml(a.patientName)}</td>
+      <td>${a.date}</td>
+      <td>${a.time}</td>
+      <td>${a.type ? `<span class="badge ${typeBadge(a.type)}">${typeLabel(a.type)}</span>` : '—'}</td>
+      <td>${escHtml(a.reason || '—')}</td>
+      <td><span class="badge ${badgeClass[a.status] || ''}">${statusLabels[a.status] || a.status}</span></td>
+      <td>
+        <div class="action-cell">
+          <select class="status-select" onchange="changeStatus(${a.id}, this.value)">
+            <option value="Scheduled" ${a.status==='Scheduled'?'selected':''}>${t('scheduled')}</option>
+            <option value="Completed" ${a.status==='Completed'?'selected':''}>${t('completedStatus')}</option>
+            <option value="Cancelled" ${a.status==='Cancelled'?'selected':''}>${t('cancelled')}</option>
+          </select>
+          <button class="btn-action btn-edit" onclick="openEditAppt(${a.id})">✏️ ${t('edit')}</button>
+        </div>
+      </td>
+    </tr>`).join('') || `<tr><td colspan="7" style="color:var(--text-muted);text-align:center;padding:1rem">${t('noAppointments')}</td></tr>`;
+}
+
+function buildApptRowsReadonly(list) {
+  const statusLabels = { Scheduled: t('scheduled'), Completed: t('completedStatus'), Cancelled: t('cancelled') };
+  const badgeClass   = { Scheduled:'badge-scheduled', Completed:'badge-completed', Cancelled:'badge-cancelled' };
+  const typeLabel    = tp => tp === 'New' ? t('new') : tp === 'Consultation' ? t('consultation') : '—';
+  const typeBadge    = tp => tp === 'New' ? 'badge-new' : 'badge-consult';
+  return list.map(a => `
+    <tr>
+      <td class="bold">${escHtml(a.patientName)}</td>
+      <td>${a.date}</td>
+      <td>${a.time}</td>
+      <td>${a.type ? `<span class="badge ${typeBadge(a.type)}">${typeLabel(a.type)}</span>` : '—'}</td>
+      <td>${escHtml(a.reason || '—')}</td>
+      <td><span class="badge ${badgeClass[a.status] || ''}">${statusLabels[a.status] || a.status}</span></td>
+    </tr>`).join('') || `<tr><td colspan="6" style="color:var(--text-muted);text-align:center;padding:1rem">${t('noAppointments')}</td></tr>`;
+}
+
+function buildPatientRowsDash(list) {
+  return list.map(p => `
+    <tr>
+      <td class="bold">${escHtml(p.name)}</td>
+      <td>${p.age || '—'}</td>
+      <td class="ltr-input">${escHtml(p.phone || '—')}</td>
+      <td>${escHtml(p.email || '—')}</td>
+      <td style="font-size:0.8rem">${new Date(p.registeredAt).toLocaleDateString()}</td>
+      <td>
+        <div class="action-cell">
+          <button class="btn-action btn-edit"  onclick="openEditPatient(${p.id})">✏️ ${t('edit')}</button>
+          <button class="btn-action btn-delete" onclick="showDeleteConfirm(${p.id})">🗑️ ${t('delete')}</button>
+        </div>
+      </td>
+    </tr>`).join('') || `<tr><td colspan="6" style="color:var(--text-muted);text-align:center;padding:1rem">${t('noPatients')}</td></tr>`;
+}
+
+function buildPatientRowsReadonly(list) {
+  return list.map(p => `
+    <tr>
+      <td class="bold">${escHtml(p.name)}</td>
+      <td>${p.age || '—'}</td>
+      <td class="ltr-input">${escHtml(p.phone || '—')}</td>
+      <td>${escHtml(p.email || '—')}</td>
+      <td style="font-size:0.8rem">${new Date(p.registeredAt).toLocaleDateString()}</td>
+    </tr>`).join('') || `<tr><td colspan="5" style="color:var(--text-muted);text-align:center;padding:1rem">${t('noPatients')}</td></tr>`;
+}
+
+// Targeted updaters — only swap tbody innerHTML, input keeps focus
+function updateDashboardTables() {
+  const q = searchDashboard.toLowerCase();
+  const apptBody = document.getElementById('dash-appt-tbody');
+  const patBody  = document.getElementById('dash-pat-tbody');
+  if (apptBody) apptBody.innerHTML = buildApptRows(
+    [...appointments].filter(a => matchAppt(a, q)).sort((a,b) => a.date.localeCompare(b.date))
+  );
+  if (patBody) patBody.innerHTML = buildPatientRowsDash(
+    patients.filter(p => matchPatient(p, q))
+  );
+}
+
+function updatePatientsTable() {
+  const q = searchPatients.toLowerCase();
+  const tbody = document.getElementById('patients-tab-tbody');
+  if (tbody) tbody.innerHTML = buildPatientRowsReadonly(
+    patients.filter(p => matchPatient(p, q))
+  );
+}
+
+function updateApptsTable() {
+  const q = searchAppts.toLowerCase();
+  const tbody = document.getElementById('appts-tab-tbody');
+  if (tbody) tbody.innerHTML = buildApptRowsReadonly(
+    [...appointments].filter(a => matchAppt(a, q)).sort((a,b) => a.date.localeCompare(b.date))
+  );
+}
+
+// ─── Utility ──────────────────────────────────────────────────────────────────
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+applyLangLabels();
+</script>
+</body>
+</html>
